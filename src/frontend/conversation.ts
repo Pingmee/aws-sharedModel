@@ -169,6 +169,13 @@ export type Message = BaseMessageSchemeKeys & {
   }
 
   email?: MessageEmail
+
+  /** Unix seconds when the message text was last confirmed edited. */
+  editedAt?: number
+  /** Previous text versions after successful edits (oldest first). */
+  editHistory?: { text: string, editedAt: number }[]
+  /** Optimistic outbound edit waiting for the provider editedMessage webhook. */
+  pendingEdit?: { text: string, requestedAt: number }
 }
 
 export interface MessagesDBScheme {
