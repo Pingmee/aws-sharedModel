@@ -220,6 +220,12 @@ export type Customer = BaseCustomerSchemeKeys & {
   /** Coexistence smb_app_state_sync: false after a business-app contact remove (never hard-delete). */
   syncedFromBusinessApp?: boolean
   removedFromBusinessAppAt?: number
+  /** Cached Green API checkWhatsapp result (30-day TTL via existsWhatsappCheckedAt). */
+  existsWhatsapp?: boolean
+  /** Unix seconds when existsWhatsapp was last verified. */
+  existsWhatsappCheckedAt?: number
+  /** Chat id returned by checkWhatsapp (may be @lid). */
+  existsWhatsappChatId?: string
 }
 
 export interface ConversationTag {
