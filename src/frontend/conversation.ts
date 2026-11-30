@@ -377,6 +377,11 @@ export type AISettings = {
    */
   timezone?: string
   /**
+   * When false, voice notes are not transcribed automatically.
+   * Missing means on. Manual Transcribe still works.
+   */
+  autoTranscribeVoice?: boolean
+  /**
    * Optional auto top-up when remaining AI tokens fall to `thresholdPercent` or below.
    * At most one config per business — create/update the same object.
    */

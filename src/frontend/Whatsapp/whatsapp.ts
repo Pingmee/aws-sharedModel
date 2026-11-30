@@ -18,6 +18,9 @@ export enum WhatsAppMessageStatus {
   duplicateMessage = "duplicateMessage",
 }
 
+/** Why a voice note has no transcript. Not stored in `transcription`. */
+export type TranscriptionUnavailable = 'no_tokens' | 'too_long'
+
 export interface FileMetadata {
   messageId?: string;
   name?: string;
@@ -29,6 +32,11 @@ export interface FileMetadata {
 
   // Primerly used by AI after it analyzed the image
   description?: string
+
+  /** Voice-note transcript. Pingmee-only; never sent back to WhatsApp. */
+  transcription?: string
+  /** Set when auto-transcribe could not run. Cleared when a transcript is saved. */
+  transcriptionUnavailable?: TranscriptionUnavailable
 }
 
 export type WhatsAppAttachmentURL = FileMetadata & {
