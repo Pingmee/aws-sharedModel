@@ -37,6 +37,8 @@ export interface FileMetadata {
   transcription?: string
   /** Set when auto-transcribe could not run. Cleared when a transcript is saved. */
   transcriptionUnavailable?: TranscriptionUnavailable
+  /** Epoch ms while a transcript job is running. `0` means it finished or failed. */
+  transcriptionPendingAt?: number | null
 }
 
 export type WhatsAppAttachmentURL = FileMetadata & {
