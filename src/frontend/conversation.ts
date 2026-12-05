@@ -83,6 +83,13 @@ export type AgentIdentification = {
   email: string
 }
 
+/** Agent who loaded a note (conversation open / history page that included it). */
+export type NoteSeenBy = {
+  email: string
+  /** Unix seconds. */
+  seenAt: number
+}
+
 export type WhatsAppContact = {
   name: string
   phoneNumbers: {
@@ -176,6 +183,9 @@ export type Message = BaseMessageSchemeKeys & {
   editHistory?: { text: string, editedAt: number }[]
   /** Optimistic outbound edit waiting for the provider editedMessage webhook. */
   pendingEdit?: { text: string, requestedAt: number }
+
+  /** Agents who have loaded this note (`type: note` only). */
+  seenBy?: NoteSeenBy[]
 }
 
 export interface MessagesDBScheme {
