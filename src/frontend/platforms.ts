@@ -5,7 +5,7 @@ export interface SelectablePlatform {
   displayId: string
   name: string
   associatedBusinessId: string
-  type: PlatformType.instagram | PlatformType.facebookMessenger | PlatformType.whatsapp | PlatformType.greenAPI | PlatformType.web | PlatformType.email
+  type: PlatformType.instagram | PlatformType.facebookMessenger | PlatformType.whatsapp | PlatformType.greenAPI | PlatformType.web | PlatformType.email | PlatformType.pingmee
 }
 
 export const PLATFORM_DISPLAY_NAMES: Partial<Record<PlatformType, string>> = {

@@ -542,8 +542,15 @@ export type PlatformFacebookMessenger = {
 export type PlatformWebEmbedSettings = {
   /** First automated message shown when the thread is empty */
   greeting?: string
+  /**
+   * Teaser copy shown next to the closed launcher bubble.
+   * Uses title + starterOptions for the header line and suggestion chips.
+   */
+  launcherGreeting?: string
   /** Accent / chrome color (CSS hex) */
   primaryColor?: string
+  /** Widget header / brand avatar (https CloudFront/S3 URL) */
+  avatarUrl?: string
   /** Launcher + panel side of the viewport */
   position?: 'left' | 'right'
   /** Widget header title */
@@ -559,8 +566,15 @@ export type PlatformWebEmbedSettings = {
   direction?: 'ltr' | 'rtl'
   /** Composer input placeholder */
   placeholder?: string
-  /** Tappable labels shown in an empty thread to start the conversation */
-  starterOptions?: string[]
+  /**
+   * Tappable starters shown in an empty thread. Each may also appear on the
+   * closed-launcher quick-selection chips when `showInQuickSelection` is true.
+   */
+  starterOptions?: Array<string | {
+    label: string
+    /** Closed-launcher quick selection. Default true when omitted. */
+    showInQuickSelection?: boolean
+  }>
   /**
    * Business WhatsApp number for the widget header CTA (digits only, country code included).
    * When set, the visitor widget shows a button that opens wa.me.
