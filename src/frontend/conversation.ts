@@ -454,6 +454,11 @@ export type BusinessSettings = {
   subscriptionEndDate?: number
   subscriptionPlan?: PlanType
   isPaymentYearly?: boolean
+  /**
+   * When true, this business is approved to run without a saved card
+   * (e.g. standing bank order). Hide the missing-payment banner.
+   */
+  noPaymentApproved?: boolean
 
   /**
    * API Gateway API key provisioned for this business (used to identify the
