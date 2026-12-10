@@ -120,6 +120,7 @@ export interface RichContent {
     templateData?: TemplateData
     interactiveButtonData?: InteractiveButtonData
     interactiveListData?: InteractiveListData
+    interactiveCarouselData?: InteractiveCarouselData
     referral?: AdReferral
     contacts?: WhatsAppContact[]
     location?: RichContentLocation
@@ -204,6 +205,29 @@ export interface InteractiveListData {
   }
   footer?: string
   sections?: InteractiveSectionButton[]
+}
+
+/** One card of a non-template WhatsApp media carousel (sent inside the 24-hour window). */
+export interface InteractiveCarouselCard {
+  header: {
+    type: WhatsAppHeaderComponentType.image | WhatsAppHeaderComponentType.video
+    url: string
+  }
+  /** Max 160 characters and 2 line breaks. */
+  body?: string
+  button: {
+    /** Max 20 characters. */
+    text: string
+    url: string
+  }
+}
+
+/** 2–10 cards; all cards share the same header type. */
+export interface InteractiveCarouselData {
+  body: {
+    text: string
+  }
+  cards: InteractiveCarouselCard[]
 }
 
 export enum TemplateType {
