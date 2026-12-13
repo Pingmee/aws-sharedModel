@@ -228,6 +228,12 @@ export interface InteractiveCarouselData {
     text: string
   }
   cards: InteractiveCarouselCard[]
+  /** Website chat: load the next catalog page when the visitor scrolls to the last card. */
+  productSearch?: {
+    query: string
+    nextCursor: string
+    language?: string
+  }
 }
 
 export enum TemplateType {
