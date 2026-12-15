@@ -90,6 +90,13 @@ export type NoteSeenBy = {
   seenAt: number
 }
 
+/** Agent who liked a note (`type: note` only). */
+export type NoteLikedBy = {
+  email: string
+  /** Unix seconds. */
+  likedAt: number
+}
+
 export type WhatsAppContact = {
   name: string
   phoneNumbers: {
@@ -186,6 +193,9 @@ export type Message = BaseMessageSchemeKeys & {
 
   /** Agents who have loaded this note (`type: note` only). */
   seenBy?: NoteSeenBy[]
+
+  /** Agents who liked this note (`type: note` only). */
+  likedBy?: NoteLikedBy[]
 }
 
 export interface MessagesDBScheme {
