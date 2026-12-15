@@ -411,8 +411,24 @@ export type AISettings = {
 /** Remaining-token thresholds available for AI auto top-up. */
 export type AiTokenAutoChargeThresholdPercent = 0 | 10 | 25
 
+/**
+ * Queued AI token top-up. Tokens are credited when queued; ILS is billed on
+ * `chargeDate` as a line on the monthly saved-card document (not a separate Morning recurring).
+ */
+export type AiTokenAutoChargePendingTopUp = {
+  /** Stable id for clearing after the monthly charge succeeds. */
+  id: string
+  /** ILS amount before VAT (same basis as `amount`). */
+  amount: number
+  thresholdPercent: AiTokenAutoChargeThresholdPercent
+  /** Unix seconds when the top-up was queued. */
+  createdAt: number
+  /** `YYYY-MM-DD` — first of the month this top-up should appear on the invoice. */
+  chargeDate: string
+}
+
 export type AiTokenAutoCharge = {
-  /** ILS amount charged via Morning one-time recurring when the threshold is crossed. */
+  /** ILS amount queued for the monthly document when the threshold is crossed. */
   amount: number
   /** Charge when remaining pool % crosses from above this value to at/below it. */
   thresholdPercent: AiTokenAutoChargeThresholdPercent
@@ -432,6 +448,8 @@ export type AiTokenAutoCharge = {
   lastFailureReason?: string
   /** Why auto-charge was turned off by the server (e.g. charge_failed). */
   disabledReason?: string
+  /** Top-ups waiting to be included on the next monthly saved-card document. */
+  pendingTopUps?: AiTokenAutoChargePendingTopUp[]
 }
 
 export type StorageSettings = {
