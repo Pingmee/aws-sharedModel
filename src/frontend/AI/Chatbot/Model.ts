@@ -84,6 +84,17 @@ export type AIAgentAllowedCompanyTemplate = {
 }
 
 /**
+ * Optional catalog image-identify settings (store vocabulary from Woo categories).
+ * Used with `commerce` + an active store connection.
+ */
+export type AIAgentCatalogIdentify = {
+  /** When true, the agent may call identify_catalog_items. */
+  enabled?: boolean
+  /** Store category display names that feed the vocabulary map (e.g. "Silk Flowers"). */
+  categoryNames?: string[]
+}
+
+/**
  * Pingmee-owned original for a vector-store file (S3).
  * Present only for uploads made after editable KB support — legacy OpenAI-only files omit this.
  */
@@ -124,6 +135,10 @@ export type AIAgent = BaseSubFolder & {
   tagsAndStatus?: boolean
   /** Create a task linked to this conversation. Off unless set. */
   tasks?: boolean
+  /** Store products: search / send / cart. Off unless set. Needs an active store connection. */
+  commerce?: boolean
+  /** Identify catalog items in a customer photo. Requires commerce + categoryNames. */
+  catalogIdentify?: AIAgentCatalogIdentify
   /** Company saved messages this agent may send. Empty means it cannot send any. */
   allowedCompanyTemplates?: AIAgentAllowedCompanyTemplate[]
 }
