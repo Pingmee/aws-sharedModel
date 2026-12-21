@@ -157,7 +157,7 @@ export function computeCheckoutQuote(
     extraStorageGb * CHECKOUT_ADDON_PRICES.extraStorageGbPerMonth
 
   const priceExVat = input.isPaymentYearly
-    ? plan.yearlyPrice + addonsMonthly * 12
+    ? plan.yearlyPrice + addonsMonthly * 11
     : plan.monthlyPrice + addonsMonthly
 
   const priceIncVat = Math.round(priceExVat * CHECKOUT_VAT_MULTIPLIER * 100) / 100
