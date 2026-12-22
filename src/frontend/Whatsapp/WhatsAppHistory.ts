@@ -36,9 +36,12 @@ export interface WhatsAppWebhookMediaMessage {
               display_phone_number: string;
               phone_number_id: string;
             };
-            messages: [
+            /** Customer-sent media follow-ups. */
+            messages?: [
               {
-                from: string;
+                /** Omitted for BSUID-only users; `from_user_id` is sent instead. */
+                from?: string;
+                from_user_id?: string;
                 id: string;
                 timestamp: string;
                 type: WhatsAppHeaderComponentType | string;
@@ -72,6 +75,8 @@ export interface WhatsAppWebhookMediaMessage {
                 };
               }
             ];
+            /** Business-sent media follow-ups (field `history`); not live `smb_message_echoes`. */
+            message_echoes?: WhatsAppHistoryMessageEcho[];
           };
           field: string;
         }
@@ -100,8 +105,13 @@ export type WhatsAppHistoryStateSyncQueueData = WhatsAppHistoryBaseMessage & {
 
 export type WhatsAppHistoryMessageQueueData = WhatsAppHistoryBaseMessage & WhatsAppHistoryMessage
 
-export type WhatsAppHistoryMediaMessageQueueData = WhatsAppHistoryBaseMessage & WhatsAppHistoryMediaMessage & {
+export type WhatsAppHistoryMediaMessageQueueData = Omit<WhatsAppHistoryBaseMessage, 'customerPhoneNumberId'> & WhatsAppHistoryMediaMessage & {
+  /** Customer phone (or BSUID when no phone); absent on rows queued before identity fields existed. */
+  customerPhoneNumberId?: string
   whatsappConnection: PlatformWhatsapp
+  /** Present on business-sent follow-ups (history `message_echoes`). */
+  to?: string
+  to_user_id?: string
 }
 
 export type WhatsAppHistoryMessageEchoQueueData = WhatsAppHistoryMediaMessageQueueData & WhatsAppHistoryBaseMessage & {
@@ -117,7 +127,8 @@ type HistoryMediaAsset = {
 }
 
 export type WhatsAppHistoryMediaMessage = {
-  from: string,
+  /** Omitted for BSUID-only senders; `from_user_id` is sent instead. */
+  from?: string,
   from_user_id?: string, // WhatsApp new BSUID user id of the sender
   id: string,
   timestamp: string,
@@ -135,12 +146,14 @@ export type WhatsAppHistoryMediaMessage = {
 }
 
 export type WhatsAppHistoryMessageEcho = WhatsAppHistoryMediaMessage & {
+  from: string
   to: string
   to_user_id?: string
 }
 
 export type WhatsAppHistoryMessage = {
-  from: string;
+  /** Omitted for BSUID-only senders; `from_user_id` is sent instead. */
+  from?: string;
   from_user_id?: string
   id: string;
   timestamp: string;
@@ -339,8 +352,38 @@ export function isHistoryWhatsAppWebhookMessageEchoes(obj: any): obj is WhatsApp
     typeof obj === 'object' &&
     typeof obj.object === 'string' &&
     Array.isArray(obj.entry) &&
-    (obj.entry[ 0 ]?.changes?.[ 0 ]?.field === 'smb_message_echoes' || obj.entry[ 0 ]?.changes?.[ 0 ]?.field === 'history') &&
+    obj.entry[ 0 ]?.changes?.[ 0 ]?.field === 'smb_message_echoes' &&
     Array.isArray(obj.entry[ 0 ].changes[ 0 ].value.message_echoes)
+  )
+}
+
+/** Live-shaped media item: known media type, or an unknown type whose payload carries an asset id. */
+export function isWhatsAppHistoryMediaItem(message: unknown): boolean {
+  if (!message || typeof message !== 'object') return false
+  const item = message as { type?: unknown } & Record<string, unknown>
+  return isWhatsAppHistoryMediaType(item.type) || historyMediaPayloadHasAssetId(item)
+}
+
+/**
+ * Business-sent history media follow-up: field `history` with `value.message_echoes`.
+ * Must not be routed to the live `smb_message_echoes` handler.
+ */
+export function isWhatsAppWebhookHistoryMediaEcho(obj: any): obj is WhatsAppWebhookMediaMessage {
+  if (
+    !obj ||
+    typeof obj !== 'object' ||
+    typeof obj.object !== 'string' ||
+    !Array.isArray(obj.entry)
+  ) {
+    return false
+  }
+  const change = obj.entry[ 0 ]?.changes?.[ 0 ]
+  const echoes = change?.value?.message_echoes
+  return (
+    change?.field === 'history' &&
+    Array.isArray(echoes) &&
+    echoes.length > 0 &&
+    isWhatsAppHistoryMediaItem(echoes[ 0 ])
   )
 }
 
@@ -361,12 +404,8 @@ export function isWhatsAppWebhookMediaMessage(obj: any): obj is WhatsAppWebhookM
   ) {
     return false
   }
-  const message = change.value.messages[ 0 ]
-  if (isWhatsAppHistoryMediaType(message.type)) {
-    return true
-  }
-  // Generic media follow-up Meta may introduce later.
-  return historyMediaPayloadHasAssetId(message)
+  // Generic media follow-ups Meta may introduce later are accepted via asset id.
+  return isWhatsAppHistoryMediaItem(change.value.messages[ 0 ])
 }
 
 /** True when a history[] item is a declined/error payload (no threads). */
@@ -477,6 +516,11 @@ export function isWhatsAppWebhookAccountUpdate(obj: any): obj is WhatsAppWebhook
 }
 
 
+/** BSUID-only senders omit `from` and send `from_user_id` instead. */
+function hasHistorySender(obj: any): boolean {
+  return typeof obj.from === 'string' || typeof obj.from_user_id === 'string'
+}
+
 export function isHistoryMessageQueueData(obj: any): obj is WhatsAppHistoryMessageQueueData {
   return (
     obj &&
@@ -484,7 +528,7 @@ export function isHistoryMessageQueueData(obj: any): obj is WhatsAppHistoryMessa
     typeof obj.customerPhoneNumberId === 'string' &&
     typeof obj.businessPhoneNumberId === 'string' &&
     typeof obj.associatedTo === 'string' &&
-    typeof obj.from === 'string' &&
+    hasHistorySender(obj) &&
     typeof obj.id === 'string' &&
     typeof obj.timestamp === 'string' &&
     typeof obj.type === 'string' &&
@@ -510,7 +554,7 @@ export function isHistoryMediaMessageQueueData(obj: any): obj is WhatsAppHistory
     typeof obj.businessPhoneNumberId === 'string' &&
     typeof obj.associatedTo === 'string' &&
     typeof obj.id === 'string' &&
-    typeof obj.from === 'string' &&
+    hasHistorySender(obj) &&
     typeof obj.timestamp === 'string' &&
     typeof obj.type === 'string'
 
@@ -529,16 +573,16 @@ export function isHistoryMediaMessageQueueData(obj: any): obj is WhatsAppHistory
 }
 
 
+/**
+ * Array guards detect the batch kind: true when at least one item matches.
+ * Consumers must still filter items with the per-item guard (one bad item must not drop the batch).
+ */
 export function isHistoryMessageQueueDataArray(obj: any): obj is WhatsAppHistoryMessageQueueData[] {
-  return Array.isArray(obj) && obj.length > 0 && isHistoryMessageQueueData(obj[ 0 ])
+  return Array.isArray(obj) && obj.length > 0 && obj.some(isHistoryMessageQueueData)
 }
 
 export function isHistoryMediaMessageQueueDataArray(obj: any): obj is WhatsAppHistoryMediaMessageQueueData[] {
-  return (
-    Array.isArray(obj) &&
-    obj.length > 0 &&
-    isHistoryMediaMessageQueueData(obj[ 0 ])
-  )
+  return Array.isArray(obj) && obj.length > 0 && obj.some(isHistoryMediaMessageQueueData)
 }
 
 export function isHistoryMessageEchoesQueueDataArray(
@@ -558,20 +602,24 @@ export function isHistoryMessageEchoesQueueDataArray(
   )
 }
 
-export function isHistoryStateSyncQueueDataArray(obj: any): obj is WhatsAppHistoryStateSyncQueueData[] {
+export function isHistoryStateSyncQueueData(obj: any): obj is WhatsAppHistoryStateSyncQueueData {
   return (
-    Array.isArray(obj) &&
-    obj.length > 0 &&
-    typeof obj[ 0 ]?.businessPhoneNumberId === 'string' &&
-    typeof obj[ 0 ]?.associatedTo === 'string' &&
+    !!obj &&
+    typeof obj === 'object' &&
+    typeof obj.businessPhoneNumberId === 'string' &&
+    typeof obj.associatedTo === 'string' &&
     (
-      typeof obj[ 0 ]?.customerPhoneNumberId === 'string'
-      || typeof obj[ 0 ]?.customerMetaUserId === 'string'
+      typeof obj.customerPhoneNumberId === 'string'
+      || typeof obj.customerMetaUserId === 'string'
     ) &&
     (
-      obj[ 0 ]?.action === 'add' ||
-      obj[ 0 ]?.action === 'remove' ||
-      typeof obj[ 0 ]?.fullName === 'string'
+      obj.action === 'add' ||
+      obj.action === 'remove' ||
+      typeof obj.fullName === 'string'
     )
   )
+}
+
+export function isHistoryStateSyncQueueDataArray(obj: any): obj is WhatsAppHistoryStateSyncQueueData[] {
+  return Array.isArray(obj) && obj.length > 0 && obj.some(isHistoryStateSyncQueueData)
 }
