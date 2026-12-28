@@ -483,6 +483,24 @@ export type BusinessSettings = {
   subscriptionPlan?: PlanType
   isPaymentYearly?: boolean
   /**
+   * `YYYY-MM` of the last month the 1st-of-month job charged this business.
+   * Written by the billing job. A later onboarding must not change it.
+   */
+  monthlyBillingChargedFor?: string
+  /**
+   * When true, the 1st-of-month saved-card job may charge this business.
+   * Missing or false leaves the business on its existing Morning recurring.
+   */
+  autoChargeEnrolled?: boolean
+  /**
+   * Optional monthly plan price in ILS before VAT.
+   * Replaces the plan monthly price only.
+   * Extra agents, storage, and AI top-ups are unchanged. `0` waives the plan line.
+   */
+  monthlyPlanPriceOverride?: number
+  /** Saved Morning card token charged by the monthly job when set. */
+  defaultPaymentTokenId?: string
+  /**
    * When true, this business is approved to run without a saved card
    * (e.g. standing bank order). Hide the missing-payment banner.
    */
